@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ТЕСТ-ТРЕНАЖЕР: Грыжи | СибГМУ (Moodle-стиль)</title>
+<style>
+  :root {
+    --moodle-blue: #0f6cbf;
+    --moodle-blue-dark: #0b5394;
+    --moodle-bg: #f8f9fa;
+    --card-bg: #ffffff;
+    --border: #dee2e6;
+    --text-main: #212529;
+    --text-muted: #6c757d;
+    --ok-bg: #e6f4ea;
+    --ok-border: #1e8e3e;
+    --ok-text: #137333;
+    --err-bg: #fce8e6;
+    --err-border: #d93025;
+    --err-text: #c5221f;
+    --warn-bg: #fef7e0;
+    --warn-border: #f9ab00;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    background: var(--moodle-bg);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Top Moodle Header */
+  .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .topbar-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: block;
+    font-weight: 400;
+  }
+
+  .timer-pill {
+    background: #fff3cd;
+    border: 1px solid #ffe69c;
+    color: #664d03;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 15px;
+    white-space: nowrap;
+    display: none;
+  }
+
+  .timer-pill.urgent {
+    background: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+  }
+
+  .screen {
+    display: none;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  /* Start Screen */
+  .start-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 20px;
+    margin-top: 8px;
+  }
+
+  .univ-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--moodle-blue);
+    background: #e7f1fa;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+
+  .start-card h1 {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .start-desc {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin: 0 0 20px 0;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  @media (min-width: 620px) {
+    .mode-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .mode-btn {
+    text-align: left;
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mode-btn:hover, .mode-btn:active {
+    border-color: var(--moodle-blue);
+    background: #f4f9fe;
+  }
+
+  .mode-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--moodle-blue);
+  }
+
+  .mode-meta {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-main);
+  }
+
+  .options-row label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .options-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--moodle-blue);
+  }
+
+  /* Quiz Area & Swipe Container */
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--moodle-blue);
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .nav-toggle-btn {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Moodle Question Grid Drawer */
+  .q-grid-panel {
+    display: none;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .q-grid-panel.open {
+    display: block;
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: 6px;
+  }
+
+  .q-cell {
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .q-cell.answered {
+    background: #e7f1fa;
+    border-color: var(--moodle-blue);
+    color: var(--moodle-blue-dark);
+  }
+
+  .q-cell.current {
+    outline: 2px solid var(--text-main);
+    outline-offset: 1px;
+  }
+
+  .q-cell.flag::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    background: #dc3545;
+    border-radius: 50%;
+  }
+
+  .q-cell.rev-ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  .q-cell.rev-err {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+  }
+
+  /* Swipeable Card */
+  .swipe-stage {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+  }
+
+  .moodle-q-box {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .moodle-q-header {
+    background: #f1f3f5;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .moodle-q-num {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .moodle-q-status {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .flag-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 9px;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+
+  .flag-btn.flagged {
+    background: #fff5f5;
+    border-color: #dc3545;
+    color: #dc3545;
+    font-weight: 600;
+  }
+
+  .moodle-q-body {
+    background: #e7f3f5;
+    padding: 16px 15px;
+  }
+
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 12px 0;
+    color: #111827;
+  }
+
+  .q-hint {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 10px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .opt-item {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 12px 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .opt-item:active {
+    background: #f1f5f9;
+  }
+
+  .opt-item.selected {
+    border-color: var(--moodle-blue);
+    background: #eff6ff;
+  }
+
+  .opt-item.rev-correct {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+  }
+
+  .opt-item.rev-wrong {
+    border-color: var(--err-border);
+    background: var(--err-bg);
+  }
+
+  .opt-control {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border: 2px solid #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+  }
+
+  .opt-control.radio {
+    border-radius: 50%;
+  }
+
+  .opt-control.check {
+    border-radius: 4px;
+  }
+
+  .opt-item.selected .opt-control {
+    border-color: var(--moodle-blue);
+    background: var(--moodle-blue);
+  }
+
+  .opt-item.selected .opt-control.radio::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .opt-item.selected .opt-control.check::after {
+    content: "✓";
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .opt-item.rev-correct .opt-control {
+    border-color: var(--ok-border);
+    background: var(--ok-border);
+  }
+
+  .opt-item.rev-wrong .opt-control {
+    border-color: var(--err-border);
+    background: var(--err-border);
+  }
+
+  .opt-label {
+    font-size: 15.5px;
+    color: #1f2937;
+    flex: 1;
+  }
+
+  .opt-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .opt-badge.ok {
+    background: #ceead6;
+    color: var(--ok-text);
+  }
+
+  .opt-badge.err {
+    background: #fad2cf;
+    color: var(--err-text);
+  }
+
+  /* Moodle Feedback Box in Review */
+  .moodle-feedback {
+    margin-top: 14px;
+    background: var(--warn-bg);
+    border: 1px solid #fde293;
+    border-left: 4px solid var(--warn-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #3c2a00;
+  }
+
+  .moodle-feedback.ok-fb {
+    background: var(--ok-bg);
+    border-color: #a8dab5;
+    border-left-color: var(--ok-border);
+    color: #0d4721;
+  }
+
+  .fb-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  /* Bottom Navigation Controls */
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .btn-secondary {
+    background: #e9ecef;
+    color: #212529;
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--moodle-blue);
+    color: #ffffff;
+  }
+
+  .btn-finish {
+    background: #198754;
+    color: #ffffff;
+  }
+
+  .swipe-hint {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+
+  /* Results Screen */
+  .result-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+  }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px 0;
+    font-size: 14.5px;
+  }
+
+  .result-table th, .result-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 9px 10px;
+    text-align: left;
+  }
+
+  .result-table th {
+    width: 44%;
+    background: #f8f9fa;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  @media (min-width: 600px) {
+    .result-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-title">
+    ТЕСТ-ТРЕНАЖЕР: Грыжи
+    <span class="topbar-sub" id="modeLabel">СибГМУ · Лечебный факультет</span>
+  </div>
+  <div class="timer-pill" id="timerDisplay">10:00</div>
+</header>
+
+<!-- ЭКРАН 1: ВЫБОР РЕЖИМА -->
+<main class="screen active" id="startScreen">
+  <div class="start-card">
+    <span class="univ-badge">СибГМУ · Moodle-тренажёр</span>
+    <h1>Грыжи живота, внутренние грыжи и ГПОД</h1>
+    <p class="start-desc">
+      Полная база из 52 вопросов (одиночный и множественный выбор, клинические задачи). Листайте карточки свайпом влево/вправо или кнопками навигации.
+    </p>
+
+    <div class="mode-grid">
+      <button class="mode-btn" onclick="startQuiz('all')">
+        <span class="mode-title">1. Все 52 вопроса · Без времени</span>
+        <span class="mode-meta">Мгновенная проверка: выбрал ответ — сразу видишь, верно или нет, и пояснение.</span>
+      </button>
+
+      <button class="mode-btn" onclick="startQuiz('exam50')">
+        <span class="mode-title">2. Экзамен: 50 вопросов · 10 минут</span>
+        <span class="mode-meta">50 случайных вопросов без подсказок на 10:00 минут + работа над ошибками в конце.</span>
+      </button>
+    </div>
+
+    <div class="options-row">
+      <label>
+        <input type="checkbox" id="shuffleOptsCheck" checked>
+        Перемешивать варианты ответов (как в Moodle)
+      </label>
+      <label>
+        <input type="checkbox" id="shuffleQCheck">
+        Перемешать порядок вопросов (в режиме «Все 52»)
+      </label>
+    </div>
+  </div>
+</main>
+
+<!-- ЭКРАН 2: ПРОХОЖДЕНИЕ ТЕСТА / РАБОТА НАД ОШИБКАМИ -->
+<main class="screen" id="quizScreen">
+  <div class="progress-bar-wrap">
+    <span class="progress-text" id="progressText">Вопрос 1 из 52</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <button class="nav-toggle-btn" id="gridToggleBtn" onclick="toggleGrid()">Сетка</button>
+  </div>
+
+  <div class="q-grid-panel" id="qGridPanel">
+    <div class="q-grid" id="qGrid"></div>
+  </div>
+
+  <div class="swipe-stage" id="swipeStage">
+    <div class="moodle-q-box">
+      <div class="moodle-q-header">
+        <div>
+          <span class="moodle-q-num" id="qHeaderNum">Вопрос 1</span>
+          <span class="moodle-q-status" id="qHeaderStatus"> · Пока нет ответа</span>
+        </div>
+        <button class="flag-btn" id="flagBtn" onclick="toggleFlag()">Отметить</button>
+      </div>
+
+      <div class="moodle-q-body">
+        <p class="q-text" id="qText"></p>
+        <div class="q-hint" id="qHint"></div>
+        <div class="options-list" id="optionsList"></div>
+
+        <div id="checkActionWrap" style="margin-top: 12px; display: none;">
+          <button class="btn btn-primary" id="checkMultiBtn" onclick="checkCurrentMulti()" style="padding: 10px 16px; font-size: 14.5px;">Проверить ответ</button>
+        </div>
+
+        <div class="moodle-feedback" id="feedbackBox" style="display:none;">
+          <span class="fb-title" id="fbTitle"></span>
+          <div id="fbCorrectList" style="margin-bottom:6px; font-weight:600;"></div>
+          <div id="fbExplanation"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-footer">
+    <button class="btn btn-secondary" id="prevBtn" onclick="goPrev()">&larr; Назад</button>
+    <button class="btn btn-finish" id="finishBtn" onclick="confirmFinish()">Завершить попытку</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="goNext()">Далее &rarr;</button>
+  </div>
+
+  <div class="swipe-hint" id="swipeHint">Свайп влево — следующий вопрос · Свайп вправо — предыдущий</div>
+</main>
+
+<!-- ЭКРАН 3: ИТОГИ И РАБОТА НАД ОШИБКАМИ -->
+<main class="screen" id="resultScreen">
+  <div class="result-card">
+    <span class="univ-badge">Попытка завершена</span>
+    <h2 style="margin: 0 0 6px 0;" id="resHeadline">Результат попытки</h2>
+    <p style="margin: 0; color: var(--text-muted); font-size: 14px;" id="resSubline"></p>
+
+    <table class="result-table">
+      <tr>
+        <th>Режим</th>
+        <td id="resMode">—</td>
+      </tr>
+      <tr>
+        <th>Затраченное время</th>
+        <td id="resTime">—</td>
+      </tr>
+      <tr>
+        <th>Баллы</th>
+        <td id="resScore">—</td>
+      </tr>
+      <tr>
+        <th>Оценка (шкала Moodle 10)</th>
+        <td id="resGrade">—</td>
+      </tr>
+      <tr>
+        <th>Ошибки / без ответа</th>
+        <td id="resErrorsCount">—</td>
+      </tr>
+    </table>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" id="reviewErrorsBtn" onclick="startReview('errors')">Работа над ошибками (только неверные)</button>
+      <button class="btn btn-secondary" onclick="startReview('all')">Просмотр всей попытки (все вопросы)</button>
+      <button class="btn btn-finish" id="retrainErrorsBtn" onclick="retrainErrors()">Перерешать только ошибочные вопросы</button>
+      <button class="btn btn-secondary" onclick="backToMenu()">В главное меню</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const ALL_QUESTIONS = [{"id": 1, "type": "single", "question": "У больного К. отмечаются изжоги и постоянные боли за грудиной. При наклоне после приема пищи возникает срыгивание. По данным рентгенологического исследования скользящая кардиофундальная грыжа пищеводного отверстия диафрагмы с расположением кардии и дна желудка на 8 см выше диафрагмы и укорочением пищевода. При эзофагоскопии признаки рефлюкс-эзофагита. Какую лечебную тактикуВы изберете у этого больного?", "options": [{"letter": "a", "text": "операция в хирургическом стационаре", "correct": true}, {"letter": "b", "text": "консервативное лечение в терапевтическом стационаре по месту жительства", "correct": false}, {"letter": "c", "text": "консервативное лечение в поликлинике по месту жительства", "correct": false}, {"letter": "d", "text": "консервативное лечение в хирургическом стационаре", "correct": false}, {"letter": "e", "text": "санаторно-курортное лечение в сочетании с длительным употреблением минеральной воды «Джермук»", "correct": false}], "explanation": "Кардиофундальная ГПОД со смещением кардии и дна желудка на 8 см выше диафрагмы, укорочением пищевода и рефлюкс-эзофагитом требует планового хирургического лечения (фундопликация, крурорафия) в хирургическом стационаре."}, {"id": 2, "type": "multi", "question": "Перечислите методы дополнительного обследования перед плановой операцией у больных пожилого возраста при грыжах белой линии живота:", "options": [{"letter": "a", "text": "УЗИ брюшной полости", "correct": true}, {"letter": "b", "text": "рентгенография легких", "correct": true}, {"letter": "c", "text": "внутривенная урография", "correct": false}, {"letter": "d", "text": "электроэнцефалография", "correct": false}, {"letter": "e", "text": "ЭГДС", "correct": true}], "explanation": "У пожилых пациентов перед плановой операцией по поводу грыжи белой линии живота дополнительно выполняют ЭГДС (исключение опухоли/язвы желудка), УЗИ брюшной полости и рентгенографию лёгких."}, {"id": 3, "type": "single", "question": "На какие отделы делится пространство под паховой связкой:", "options": [{"letter": "a", "text": "На мышечную, сосудистую лакуны и бедренный канал", "correct": false}, {"letter": "b", "text": "На грыжевую, мышечную и сосудистую лакуны", "correct": false}, {"letter": "c", "text": "На грыжевую и мышечную лакуны", "correct": false}, {"letter": "d", "text": "На мышечную и сосудистую лакуны", "correct": true}, {"letter": "e", "text": "На грыжевую и сосудистую лакуны", "correct": false}], "explanation": "Подвздошно-гребешковая дуга делит пространство под паховой связкой на два отдела: мышечную лакуну (латерально) и сосудистую лакуну (медиально). Бедренный канал в норме не существует."}, {"id": 4, "type": "single", "question": "Больной 70 лет обратился с ущемленной паховой грыжей, вызвал терапевта на дом. Давность ущемления 10 часов. Имеются признаки кишечной непроходимости, гиперемия кожи над грыжевым выпячиванием. Действия врача, обследовавшего больного:", "options": [{"letter": "a", "text": "Направление на консультацию к хирургу", "correct": false}, {"letter": "b", "text": "Холод на область грыжи, анальгетики, антибиотики", "correct": false}, {"letter": "c", "text": "Вправление грыжи после инъекции наркотиков", "correct": false}, {"letter": "d", "text": "Вправление грыжи", "correct": false}, {"letter": "e", "text": "Экстренная госпитализация в хирургический стационар", "correct": true}], "explanation": "При ущемлённой паховой грыже (особенно при давности 10 ч, ОКН и гиперемии кожи) показана только экстренная госпитализация в хирургический стационар. Любые попытки вправления, холод и анальгетики запрещены."}, {"id": 5, "type": "multi", "question": "Укажите симптомы, чаще всего встречающиеся при скользящих грыжах пищеводного отверстия диафрагмы:", "options": [{"letter": "a", "text": "боль за грудиной", "correct": true}, {"letter": "b", "text": "изжога", "correct": true}, {"letter": "c", "text": "рвота", "correct": false}, {"letter": "d", "text": "мелена", "correct": false}, {"letter": "e", "text": "кишечная непроходимость", "correct": false}], "explanation": "Для скользящей ГПОД наиболее характерны симптомы гастроэзофагеального рефлюкса: изжога и жгучая боль за грудиной, усиливающиеся после еды и при наклоне вперёд."}, {"id": 6, "type": "single", "question": "Укажите ранние клинические проявления ущемления тонкой кишки при внутренних грыжах:", "options": [{"letter": "a", "text": "Симптомы раздражения брюшины", "correct": false}, {"letter": "b", "text": "Коллапс", "correct": false}, {"letter": "c", "text": "Диарея", "correct": false}, {"letter": "d", "text": "Схваткообразные боли в животе, задержка отхождения газов", "correct": true}, {"letter": "e", "text": "Дегидратация", "correct": false}], "explanation": "Ранние признаки ущемления тонкой кишки при внутренних грыжах соответствуют острой тонкокишечной непроходимости: схваткообразные боли в животе и задержка отхождения газов."}, {"id": 7, "type": "single", "question": "Укажите характерные симптомы ущемления в грыже мочевого пузыря", "options": [{"letter": "a", "text": "дизурия, гематурия", "correct": true}, {"letter": "b", "text": "диспепсия", "correct": false}, {"letter": "c", "text": "боли в области грыжевого выпячивания", "correct": false}, {"letter": "d", "text": "тенезмы", "correct": false}, {"letter": "e", "text": "задержка стула и газов", "correct": false}], "explanation": "Вовлечение и ущемление стенки мочевого пузыря (чаще при скользящей паховой/бедренной грыже) проявляется дизурическими расстройствами и гематурией."}, {"id": 8, "type": "single", "question": "Каков объем резекции некротизированной на протяжении 10 см петли тонкой кишки в проксимальном идистальном направлениях?", "options": [{"letter": "a", "text": "проксимально 10 см, дистально 10 см", "correct": false}, {"letter": "b", "text": "проксимально 60 см, дистально 30 см", "correct": false}, {"letter": "c", "text": "проксимально 50 см, дистально 20 см", "correct": true}, {"letter": "d", "text": "проксимально 30 см, дистально 10 см", "correct": false}, {"letter": "e", "text": "проксимально 20 см, дистально 10 см", "correct": false}], "explanation": "По правилу резекции некротизированной тонкой кишки отступают 50 см в проксимальном (приводящем) направлении и 20 см в дистальном (отводящем) направлении от границ некроза."}, {"id": 9, "type": "multi", "question": "Какие из перечисленных видов грыж относятся к внутренним?", "options": [{"letter": "a", "text": "диафрагмальные грыжи", "correct": true}, {"letter": "b", "text": "грыжи белой линии живота", "correct": false}, {"letter": "c", "text": "спигелевой линии", "correct": false}, {"letter": "d", "text": "грыжи Трейтца", "correct": true}, {"letter": "e", "text": "илео-цекальные грыжи", "correct": true}], "explanation": "К внутренним грыжам относятся диафрагмальные грыжи, парадуоденальные грыжи Трейтца и илеоцекальные грыжи. Грыжи белой и спигелевой линий — наружные."}, {"id": 10, "type": "single", "question": "У больной с ожирением 4-й степени внезапно появились тянущие боли в низу живота справа, с иррадиацией в правое бедро, тошнота однократная рвота. Пальпируется опухолевидное образование ниже паховой складки.О каком заболевании идет речь?", "options": [{"letter": "a", "text": "почечная колика справа", "correct": false}, {"letter": "b", "text": "паховый лимфаденит", "correct": false}, {"letter": "c", "text": "киста круглой связки матки", "correct": false}, {"letter": "d", "text": "острый аппендицит", "correct": false}, {"letter": "e", "text": "ущемленная бедренная грыжа", "correct": true}], "explanation": "Внезапная боль внизу живота с иррадиацией в бедро, рвота и болезненное образование ниже паховой складки у женщины с ожирением — классическая картина ущемлённой бедренной грыжи."}, {"id": 11, "type": "single", "question": "Укажите, какие грыжи передней боковой брюшной стенки являются показанием к экстренной операции:", "options": [{"letter": "a", "text": "Невправимые", "correct": false}, {"letter": "b", "text": "Врожденные", "correct": false}, {"letter": "c", "text": "Ущемленные", "correct": true}, {"letter": "d", "text": "Скользящие", "correct": false}, {"letter": "e", "text": "Все перечисленные выше", "correct": false}], "explanation": "Среди грыж передней брюшной стенки абсолютным показанием к экстренной операции являются только ущемлённые грыжи; остальные оперируются в плановом порядке."}, {"id": 12, "type": "single", "question": "Для грыжи Литтре характерно ущемление", "options": [{"letter": "a", "text": "мочевого пузыря", "correct": false}, {"letter": "b", "text": "червеобразного отростка", "correct": true}, {"letter": "c", "text": "тонкой кишки", "correct": false}, {"letter": "d", "text": "придатков матки", "correct": false}, {"letter": "e", "text": "желудка", "correct": false}], "explanation": "По ключу кафедрального теста грыже Литтре соответствует ущемление червеобразного отростка (примечание: в современной номенклатуре аппендикс в паховой грыже — грыжа Амианда, а Литтре — дивертикул Меккеля)."}, {"id": 13, "type": "single", "question": "Больная 54 лет, жалоб нет. При диспансерном рентгенологическом обследовании желудка обнаружено округлое просветление с уровнем жидкости в заднем средостении, а после приема контраста выявлено расположение кардии выше диафрагмы.Какое заболевание можно заподозрить у больной?", "options": [{"letter": "a", "text": "рак кардиального отдела желудка", "correct": false}, {"letter": "b", "text": "ретростернальная грыжа Лоррея", "correct": false}, {"letter": "c", "text": "скользящая грыжа пищеводного отверстия диафрагмы", "correct": true}, {"letter": "d", "text": "фиксированная параэзофагеальная грыжа", "correct": false}, {"letter": "e", "text": "релаксация диафрагмы", "correct": false}], "explanation": "Расположение кардии выше диафрагмы при контрастировании желудка — прямой рентгенологический признак скользящей (аксиальной) ГПОД."}, {"id": 14, "type": "multi", "question": "Оперативное лечение необходимо при:", "options": [{"letter": "a", "text": "скользящей грыже пищеводного отверстия диафрагмы", "correct": false}, {"letter": "b", "text": "большой параэзофагеальной грыже", "correct": true}, {"letter": "c", "text": "недостаточности кардиального жома", "correct": false}, {"letter": "d", "text": "рефлюкс-эзофагите", "correct": false}, {"letter": "e", "text": "укороченном пищеводе", "correct": true}], "explanation": "Показаниями к хирургическому лечению ГПОД являются большая параэзофагеальная грыжа (риск ущемления/некроза желудка) и укороченный пищевод. Неосложнённая скользящая ГПОД лечится консервативно."}, {"id": 15, "type": "single", "question": "Больной с ущемленной пахово-мошоночной грыжей поступил на 3-й сутки от начала заболевания.Температура до 39°С, гиперемия, инфильтрация и отек мошонки. Какое осложнение наблюдается у больного?", "options": [{"letter": "a", "text": "водянка яичка", "correct": false}, {"letter": "b", "text": "фуникулит", "correct": false}, {"letter": "c", "text": "флегмона грыжевого мешка", "correct": true}, {"letter": "d", "text": "некроз яичка", "correct": false}, {"letter": "e", "text": "острый орхит", "correct": false}], "explanation": "На 3-и сутки ущемления лихорадка до 39 °C, гиперемия, отёк и инфильтрация мошонки свидетельствуют о некрозе содержимого и развитии флегмоны грыжевого мешка."}, {"id": 16, "type": "single", "question": "У кого чаще наблюдаются бедренные грыжи?", "options": [{"letter": "a", "text": "у подростков", "correct": false}, {"letter": "b", "text": "в пожилом возрасте у мужчин", "correct": false}, {"letter": "c", "text": "у женщин", "correct": true}, {"letter": "d", "text": "у мужчин", "correct": false}, {"letter": "e", "text": "в детском возрасте", "correct": false}], "explanation": "Бедренные грыжи значительно чаще встречаются у женщин (примерно 4:1) вследствие анатомически более широкого таза и бедренного кольца."}, {"id": 17, "type": "single", "question": "Какой из факторов определяет абсолютные показания к операции при самопроизвольно вправившейся ущемленной грыже?", "options": [{"letter": "a", "text": "неполноценное обследование больного", "correct": false}, {"letter": "b", "text": "сопутствующие заболевания", "correct": false}, {"letter": "c", "text": "сроки с момента ущемления", "correct": false}, {"letter": "d", "text": "пол и возраст больного", "correct": false}, {"letter": "e", "text": "наличие симптомов перитонита", "correct": true}], "explanation": "При самопроизвольно вправившейся ущемлённой грыже больного госпитализируют для наблюдения; абсолютным показанием к экстренной операции служит появление симптомов перитонита (признак вправления некротизированной кишки)."}, {"id": 18, "type": "multi", "question": "Какие из перечисленных признаков характерны для ущемленной паховой грыжи в ранние сроки заболевания:", "options": [{"letter": "a", "text": "Флегмона грыжевого мешка", "correct": false}, {"letter": "b", "text": "Невправимость грыжи", "correct": true}, {"letter": "c", "text": "Свободный газ в брюшной полости", "correct": false}, {"letter": "d", "text": "Положительный симптом «кашлевого толчка»", "correct": false}, {"letter": "e", "text": "Внезапная боль в области грыжевого выпячивания", "correct": true}], "explanation": "Ранние местные признаки ущемления: внезапная резкая боль в области выпячивания и его невправимость. Флегмона и свободный газ — поздние признаки, а кашлевой толчок при ущемлении отрицателен."}, {"id": 19, "type": "single", "question": "Для чего пожилым больным с грыжами белой линии живота и пупочными грыжами перед операциейнеобходимо обследовать желудок?", "options": [{"letter": "a", "text": "для исключения опухоли желудка или язвенной болезни", "correct": true}, {"letter": "b", "text": "для определения характера органа в грыжевом мешке", "correct": false}, {"letter": "c", "text": "для выявления размеров грыжевых ворот", "correct": false}, {"letter": "d", "text": "для диагностики внутрибрюшной гипертензии", "correct": false}, {"letter": "e", "text": "для исключения гастростаза", "correct": false}], "explanation": "У пожилых пациентов с эпигастральными (белой линии) и пупочными грыжами обязательна ЭГДС/обследование желудка для исключения рака желудка или язвенной болезни."}, {"id": 20, "type": "single", "question": "Какой вид острой кишечной непроходимости вызывает ретроградное ущемление тонкой кишки?", "options": [{"letter": "a", "text": "смешанную (обтурация + странгуляция)", "correct": true}, {"letter": "b", "text": "странгуляционную", "correct": false}, {"letter": "c", "text": "обтурационную", "correct": false}, {"letter": "d", "text": "функциональную", "correct": false}, {"letter": "e", "text": "спаечную", "correct": false}], "explanation": "Ретроградное (W-образное) ущемление вызывает смешанную острую кишечную непроходимость: сочетание странгуляции (ущемление брыжейки промежуточной петли в животе) и обтурации."}, {"id": 21, "type": "single", "question": "Укажите ранние клинические проявления ущемления тонкой кишки при внутренних грыжах", "options": [{"letter": "a", "text": "дегидратация", "correct": false}, {"letter": "b", "text": "диарея", "correct": false}, {"letter": "c", "text": "симптомы раздражения брюшины", "correct": false}, {"letter": "d", "text": "схваткообразные боли в животе, задержка отхождения газов", "correct": true}, {"letter": "e", "text": "коллапс", "correct": false}], "explanation": "В ранние сроки ущемления тонкой кишки при внутренних грыжах преобладают схваткообразные боли в животе и задержка газов; дегидратация, перитонит и коллапс развиваются позже."}, {"id": 22, "type": "multi", "question": "Больная 60 лет поступила с болями в верхней трети правого бедра и пальпируемым там опухолевидным образованием, температурой до 38°С через 24 часа с момента заболевания. Диагностирована ущемленная бедренная грыжа.С какими заболеваниями следует дифференцировать ущемленную бедренную грыжу?", "options": [{"letter": "a", "text": "аневризмой бедренной артерии", "correct": true}, {"letter": "b", "text": "метастазами рака желудка", "correct": false}, {"letter": "c", "text": "бедренным лимфаденитом", "correct": true}, {"letter": "d", "text": "тромбофлебитом варикозного узла большой подкожной вены бедра", "correct": true}, {"letter": "e", "text": "кистой правого яичника", "correct": false}], "explanation": "Ущемлённую бедренную грыжу дифференцируют с бедренным лимфаденитом, аневризмой бедренной артерии и тромбофлебитом варикозного узла большой подкожной вены бедра."}, {"id": 23, "type": "single", "question": "У больной 50 лет внезапно возникла острая дисфагия, сопровождающаяся резкой болью за грудиной.Какова возможная причина из указанных ниже заболеваний?", "options": [{"letter": "a", "text": "межреберная невралгия", "correct": false}, {"letter": "b", "text": "ущемленная параэзофагеальная грыжа", "correct": true}, {"letter": "c", "text": "стенокардия", "correct": false}, {"letter": "d", "text": "грыжа Лоррея", "correct": false}, {"letter": "e", "text": "рефлюкс-эзофагит", "correct": false}], "explanation": "Внезапная острая дисфагия с резкой загрудинной болью — характерное проявление ущемления параэзофагеальной ГПОД (компонент триады Борхардта)."}, {"id": 24, "type": "single", "question": "Что такое рихтеровское ущемление грыжи?", "options": [{"letter": "a", "text": "ущемление Меккелева дивертикула в паховой грыже", "correct": false}, {"letter": "b", "text": "ущемление желудка в диафрагмальной грыже", "correct": false}, {"letter": "c", "text": "любое пристеночное ущемление кишки", "correct": true}, {"letter": "d", "text": "ущемление кишечника в области дуоденально-тощекишечного мешка", "correct": false}, {"letter": "e", "text": "ущемление перекрученной ситовидной кишки", "correct": false}], "explanation": "Рихтеровское ущемление — это любое пристеночное ущемление кишки (сдавливается противобрыжеечный участок стенки без полного перекрытия просвета)."}, {"id": 25, "type": "single", "question": "При каких грыжах грыжевой мешок чаще бывает многокамерным, с дополнительными перегородками,карманами, кистами?", "options": [{"letter": "a", "text": "бедренных", "correct": false}, {"letter": "b", "text": "пупочных", "correct": false}, {"letter": "c", "text": "белой линии", "correct": false}, {"letter": "d", "text": "послеоперационных вентральных", "correct": true}, {"letter": "e", "text": "паховых", "correct": false}], "explanation": "Послеоперационные вентральные грыжи вследствие выраженного рубцово-спаечного процесса чаще всего имеют многокамерный грыжевой мешок с перегородками и карманами."}, {"id": 26, "type": "multi", "question": "Какие из перечисленных факторов являются показаниями для хирургического лечения грыжпищеводного отверстия диафрагмы?", "options": [{"letter": "a", "text": "врожденный короткий пищевод", "correct": true}, {"letter": "b", "text": "неэффективность консервативного лечения", "correct": true}, {"letter": "c", "text": "развитие воспалительных стриктур пищевода", "correct": true}, {"letter": "d", "text": "частые кровотечения из пищевода", "correct": true}, {"letter": "e", "text": "скользящие грыжи пищеводного отверстия диафрагмы без осложнений", "correct": false}], "explanation": "К показаниям к операции при ГПОД относят врождённый короткий пищевод, неэффективность консервативной терапии, воспалительные стриктуры и частые пищеводные кровотечения."}, {"id": 27, "type": "multi", "question": "Какие осложнения грыжи могут наблюдаться у больного 80 лет с левосторонней пахово-мошоночной грыжей при постоянном ношении бандажа?", "options": [{"letter": "a", "text": "трофические язвы на коже", "correct": true}, {"letter": "b", "text": "ущемление грыжи", "correct": true}, {"letter": "c", "text": "травматизация и атрофия тканей передней брюшной стенки", "correct": true}, {"letter": "d", "text": "лимфостаз нижних конечностей", "correct": false}, {"letter": "e", "text": "превращение вправляемой грыжи в невправляемую", "correct": true}], "explanation": "Постоянное ношение бандажа приводит к атрофии и травматизации тканей брюшной стенки, трофическим язвам кожи, сращениям (невправимости) и ущемлению грыжи."}, {"id": 28, "type": "single", "question": "У больной 60 лет с длительно существующей вправимой пупочной грыжей небольших размеров внезапно увеличилось в объеме грыжевое выпячивание, изменился характер болей, грыжа перестала полностью вправляться в брюшную полость.Укажите причину появившейся клинической симптоматики", "options": [{"letter": "a", "text": "умбилицит", "correct": false}, {"letter": "b", "text": "асцит", "correct": false}, {"letter": "c", "text": "метастаз рака желудка в пупок", "correct": false}, {"letter": "d", "text": "невправимая пупочная грыжа", "correct": false}, {"letter": "e", "text": "ущемление органа в грыжевом мешке", "correct": true}], "explanation": "Внезапное увеличение, изменение характера боли и утрата вправимости ранее вправимой грыжи — классические признаки ущемления органа в грыжевом мешке."}, {"id": 29, "type": "single", "question": "У пожилой больной с ущемленной паховой грыжей на обзорной рентгенограмме брюшной полости пневматизированные петли тонкой кишки, чаши Клойбера. Какой орган ущемлен?", "options": [{"letter": "a", "text": "придатки матки", "correct": false}, {"letter": "b", "text": "желудок", "correct": false}, {"letter": "c", "text": "тонкая кишка", "correct": true}, {"letter": "d", "text": "сальник", "correct": false}, {"letter": "e", "text": "сигмовидная кишка", "correct": false}], "explanation": "Пневматизированные петли тонкой кишки и чаши Клойбера на обзорной рентгенограмме при ущемлённой грыже указывают на ущемление тонкой кишки с развитием ОКН."}, {"id": 30, "type": "single", "question": "Больная 43 лет жалуется на боли за грудиной и чувство жжения, которые усиливаются после обильной еды, употребления газированной воды и в положении лежа. В положении стоя боли и жжение уменьшаются. В анализах крови - умеренная гипохромная анемия.О каком заболевании Вы подумаете?", "options": [{"letter": "a", "text": "рак желудка", "correct": false}, {"letter": "b", "text": "хронический гастрит", "correct": false}, {"letter": "c", "text": "дуоденальная язва", "correct": false}, {"letter": "d", "text": "грыжа пищеводного отверстия диафрагмы с явлениями рефлюкс-эзофагита", "correct": true}, {"letter": "e", "text": "эпифренальный дивертикул пищевода", "correct": false}], "explanation": "Жжение и боли за грудиной, усиливающиеся после еды, газированных напитков и в положении лёжа (уменьшающиеся стоя) в сочетании с гипохромной анемией — картина ГПОД с рефлюкс-эзофагитом."}, {"id": 31, "type": "single", "question": "Больной 55 лет обратился с жалобами на изжогу, отрыжку кислым, боли за грудиной. Изжога усиливается после еды и в положении лежа.Какие инструментальные исследования необходимы для уточнения диагноза и дифференциального диагноза с язвенной болезнью?", "options": [{"letter": "a", "text": "УЗИ брюшной полости", "correct": false}, {"letter": "b", "text": "лапароскопия", "correct": false}, {"letter": "c", "text": "компьютерная томография брюшной полости", "correct": false}, {"letter": "d", "text": "рентгеноскопия желудка в положении Тренделенбурга и эзофагогастроскопия", "correct": true}, {"letter": "e", "text": "обычная рентгеноскопия желудка", "correct": false}], "explanation": "Для подтверждения ГПОД и исключения язвенной болезни выполняют полипозиционную рентгеноскопию желудка в положении Тренделенбурга и ЭГДС."}, {"id": 32, "type": "multi", "question": "Какие из перечисленных факторов способствуют возникновению брюшных грыж?", "options": [{"letter": "a", "text": "внезапное похудание", "correct": true}, {"letter": "b", "text": "злоупотребление алкоголем", "correct": false}, {"letter": "c", "text": "стрессы", "correct": false}, {"letter": "d", "text": "особенности анатомического строения передней брюшной стенки", "correct": true}, {"letter": "e", "text": "заболевания, повышающие внутрибрюшное давление", "correct": true}, {"letter": "f", "text": "тяжелая физическая работа", "correct": true}], "explanation": "Возникновению брюшных грыж способствуют анатомическая слабость передней брюшной стенки, внезапное похудание (потеря жировых прослоек в каналах), тяжёлый физический труд и болезни, повышающие внутрибрюшное давление."}, {"id": 33, "type": "single", "question": "Укажите, с какой стороны от бедренной артерии располагается бедренная вена у основания бедренного треугольника:", "options": [{"letter": "a", "text": "Спереди", "correct": false}, {"letter": "b", "text": "Сзади", "correct": false}, {"letter": "c", "text": "Латерально", "correct": false}, {"letter": "d", "text": "Медиально", "correct": true}, {"letter": "e", "text": "Перпендикулярно", "correct": false}], "explanation": "У основания бедренного треугольника (мнемоника «НАВ» снаружи внутрь: нерв — артерия — вена) бедренная вена располагается медиально от бедренной артерии."}, {"id": 34, "type": "multi", "question": "Укажите признаки нежизнеспособности тонкой кишки при ущемленной паховой грыже:", "options": [{"letter": "a", "text": "пульсация сосудов брыжейки ущемленной кишки сохранена", "correct": false}, {"letter": "b", "text": "мутный выпот с неприятным запахом в грыжевом мешке", "correct": true}, {"letter": "c", "text": "после введения в брыжейку раствора новокаина пульсации сосудов не наблюдается", "correct": true}, {"letter": "d", "text": "гиперемия стенки кишки", "correct": false}, {"letter": "e", "text": "сегмент кишки между странгуляционными бороздами черного цвета с фибрином", "correct": true}], "explanation": "Признаки нежизнеспособности кишки: чёрный цвет сегмента с наложениями фибрина, отсутствие пульсации сосудов брыжейки после введения новокаина и мутный выпот с неприятным запахом."}, {"id": 35, "type": "single", "question": "Что рекомендовать больному 80 лет без грубой соматической патологии при частых ущемлениях пахово-мошоночной грыжи?", "options": [{"letter": "a", "text": "ношение бандажа", "correct": false}, {"letter": "b", "text": "госпитализация, наблюдение в хирургическом отделении", "correct": false}, {"letter": "c", "text": "экстренная операция - грыжесечение", "correct": false}, {"letter": "d", "text": "консервативное лечение, направленное на регуляцию стула", "correct": false}, {"letter": "e", "text": "плановая операция после амбулаторного обследования", "correct": true}], "explanation": "При частых ущемлениях грыжи у сохранного пациента 80 лет без грубой соматической патологии показана плановая герниопластика после амбулаторного обследования (бандаж не предотвращает ущемление)."}, {"id": 36, "type": "single", "question": "Осложнением какого из перечисленных заболеваний является эрозивно-язвенный эзофагит?", "options": [{"letter": "a", "text": "кардиоспазма", "correct": false}, {"letter": "b", "text": "хронического гастрита", "correct": false}, {"letter": "c", "text": "язвенной болезни двенадцатиперстной кишки", "correct": false}, {"letter": "d", "text": "рака желудка", "correct": false}, {"letter": "e", "text": "скользящей грыжи пищеводного отверстия диафрагмы", "correct": true}], "explanation": "Эрозивно-язвенный рефлюкс-эзофагит является характерным осложнением скользящей грыжи пищеводного отверстия диафрагмы."}, {"id": 37, "type": "single", "question": "У больного 40 лет через год после операции по поводу правосторонней паховой грыжи вновь появилось грыжевое выпячивание. Ваши действия", "options": [{"letter": "a", "text": "наблюдение, операция при ущемлении грыжи", "correct": false}, {"letter": "b", "text": "плановая операция до развития осложнений или увеличения грыжи", "correct": true}, {"letter": "c", "text": "оперировать при прогрессирующем увеличении грыжи", "correct": false}, {"letter": "d", "text": "наблюдение, исключение тяжелой физической нагрузки", "correct": false}, {"letter": "e", "text": "ношение бандажа", "correct": false}], "explanation": "Рецидив паховой грыжи у пациента 40 лет является показанием к плановой повторной операции до увеличения размеров грыжи и развития осложнений."}, {"id": 38, "type": "multi", "question": "Какие из перечисленных признаков характерны для ущемленной паховой грыжи в ранние сроки заболевания?", "options": [{"letter": "a", "text": "флегмона грыжевого мешка", "correct": false}, {"letter": "b", "text": "свободный газ в брюшной полости", "correct": false}, {"letter": "c", "text": "внезапная боль в области грыжевого выпячивания", "correct": true}, {"letter": "d", "text": "положительный симптом «кашлевого толчка»", "correct": false}, {"letter": "e", "text": "невправимость грыжи", "correct": true}], "explanation": "В ранние сроки ущемления паховой грыжи характерны внезапная боль в области выпячивания и его невправимость (симптом кашлевого толчка отрицателен)."}, {"id": 39, "type": "single", "question": "Больной поступил в клинику с жалобами на боли в грудной клетке слева, одышку, усиливающуюся после приема пищи и при физической нагрузке, а также в положении лежа, тошноту и периодически рвоту,приносящую облегчение. В анамнезе автотравма 10 дней назад. При рентгенографии грудной клетки над диафрагмой газовый пузырь с уровнем жидкости. Ваш диагноз?", "options": [{"letter": "a", "text": "левосторонняя абсцедирующая пневмония", "correct": false}, {"letter": "b", "text": "стенокардия", "correct": false}, {"letter": "c", "text": "гемоторакс слева", "correct": false}, {"letter": "d", "text": "травматическая грыжа диафрагмы слева", "correct": true}, {"letter": "e", "text": "скользящая грыжа пищеводного отверстия диафрагмы", "correct": false}], "explanation": "Боли и одышка слева после еды и лёжа, облегчение после рвоты, автотравма в анамнезе и газовый пузырь с уровнем жидкости над диафрагмой — левосторонняя травматическая диафрагмальная грыжа."}, {"id": 40, "type": "single", "question": "При каких условиях выявляются рентгенологически скользящие грыжи пищеводного отверстия диафрагмы?", "options": [{"letter": "a", "text": "в положении на боку", "correct": false}, {"letter": "b", "text": "в положении стоя", "correct": false}, {"letter": "c", "text": "искусственной гипотонии двенадцатиперстной кишки", "correct": false}, {"letter": "d", "text": "в положении Тренделенбурга", "correct": true}, {"letter": "e", "text": "в полу сидячем положении", "correct": false}], "explanation": "Скользящая ГПОД лучше всего выявляется рентгенологически в положении Тренделенбурга (с опущенным головным концом стола)."}, {"id": 41, "type": "multi", "question": "Выберите ведущие признаки, отличающие косую паховую грыжу от прямой:", "options": [{"letter": "a", "text": "грыжевой мешок выходит через глубокое паховое кольцо", "correct": true}, {"letter": "b", "text": "грыжевой мешок может быть приобретенным", "correct": true}, {"letter": "c", "text": "грыжевой мешок находится в элементах семенного канатика", "correct": true}, {"letter": "d", "text": "грыжевой мешок может быть врожденным", "correct": true}, {"letter": "e", "text": "грыжевой мешок располагается отдельно от элементов семенного канатика", "correct": false}], "explanation": "Косая паховая грыжа проходит через глубокое паховое кольцо, располагается внутри элементов семенного канатика и может быть как врождённой, так и приобретённой (прямая — всегда приобретённая и лежит отдельно от канатика)."}, {"id": 42, "type": "single", "question": "Больная с избыточным питанием и гиперстеническим телосложением поступила для планового оперативного лечения по поводу послеоперационной вентральной грыжи. Грыжа 25x30 см, вправимая.Укажите методы предоперационного обследования и подготовки больной", "options": [{"letter": "a", "text": "рентгеноскопия желудка + спирометрия + стандартное обследование", "correct": false}, {"letter": "b", "text": "никаких дополнительно методов обследования не требуется", "correct": false}, {"letter": "c", "text": "стандартное обследование (общий анализ крови и мочи, ЭКГ, группа крови и Rh-фактор, сахар крови)", "correct": false}, {"letter": "d", "text": "стандартное обследование + спирометрия", "correct": false}, {"letter": "e", "text": "рентгеноскопия желудка + спирометрия + стандартное обследование + ношение бандажа при вправленной грыже", "correct": true}], "explanation": "При гигантской ПОВГ (25×30 см) у пациентки с ожирением в предоперационную подготовку входят стандартные анализы, рентгеноскопия желудка, спирометрия (оценка резервов дыхания) и ношение бандажа при вправленной грыже для адаптации."}, {"id": 43, "type": "single", "question": "Больной 70 лет обратился с ущемленной паховой грыжей, вызвал терапевта на дом. Давность ущемления 10 часов. Имеются признаки кишечной непроходимости, гиперемия кожи над грыжевым выпячиванием. Действия врача, обследовавшего больного", "options": [{"letter": "a", "text": "экстренная госпитализация в хирургический стационар", "correct": true}, {"letter": "b", "text": "направление на консультацию к хирургу", "correct": false}, {"letter": "c", "text": "вправление грыжи", "correct": false}, {"letter": "d", "text": "холод на область грыжи, анальгетики, антибиотики", "correct": false}, {"letter": "e", "text": "вправление грыжи после инъекции наркотиков", "correct": false}], "explanation": "При ущемлённой паховой грыже врач любой специальности обязан организовать экстренную госпитализацию в хирургический стационар; вправление и обезболивание противопоказаны."}, {"id": 44, "type": "multi", "question": "Больного 40 лет беспокоят боли за грудиной в области мечевидного отростка, иррадиирующие в лопатку,отрыжка, изжога. Симптомы усиливались при наклоне туловища вперед. У больного заподозрена скользящая грыжа пищеводного отверстия диафрагмы.Какие из перечисленных методов диагностики необходимы для подтверждения и уточнения диагноза?", "options": [{"letter": "a", "text": "рентгеновское исследование желудка в положении Тренделенбурга", "correct": true}, {"letter": "b", "text": "пищеводная иономанометрия", "correct": true}, {"letter": "c", "text": "ретроградная панкреатико-холангиография", "correct": false}, {"letter": "d", "text": "внутрижелудочная рН-метрия", "correct": true}, {"letter": "e", "text": "эзофагогастроскопия", "correct": true}], "explanation": "Для комплексного подтверждения скользящей ГПОД и оценки функции кардии применяют ЭГДС, рентгеноскопию желудка в положении Тренделенбурга, пищеводную иономанометрию и pH-метрию."}, {"id": 45, "type": "single", "question": "Во время операции по поводу ущемленной паховой грыжи содержимого в грыжевом мешке не обнаружено. Стенки мешка гиперемированы, из брюшной полости поступает серозно-гнойный выпот.Действия хирурга", "options": [{"letter": "a", "text": "типичное грыжесечние с пластикой пахового канала", "correct": false}, {"letter": "b", "text": "срединная лапаротомия, ревизия брюшной полости", "correct": true}, {"letter": "c", "text": "грыжесечение с пластикой + микроирригатор через отдельный прокол брюшной стенки", "correct": false}, {"letter": "d", "text": "расширить доступ через грыжевой мешок для ревизии брюшной полости", "correct": false}, {"letter": "e", "text": "дренирование брюшной полости через грыжевой мешок, без пластики грыжевых ворот", "correct": false}], "explanation": "Пустой гиперемированный грыжевой мешок и поступление серозно-гнойного выпота из живота означают, что некротизированная кишка вправилась в брюшную полость. Необходима срединная лапаротомия и ревизия брюшной полости."}, {"id": 46, "type": "multi", "question": "У больного 78 лет при обследовании обнаружена скользящая грыжа пищеводного отверстия диафрагмы.При рН-метрии выявлен кислый гастро-эзофагеальный рефлюкс, с которым связана клиническая симптоматика.Какие из перечисленных методов лечения Вы рекомендуете больному?", "options": [{"letter": "a", "text": "возвышенное положение головы во время сна", "correct": true}, {"letter": "b", "text": "прием антацидов", "correct": true}, {"letter": "c", "text": "вертикальное положение тела после еды", "correct": true}, {"letter": "d", "text": "прием препаратов, стимулирующих секрецию желудка", "correct": false}, {"letter": "e", "text": "частый прием пищи небольшими порциями", "correct": true}], "explanation": "Консервативная терапия при скользящей ГПОД и кислом рефлюксе включает дробное питание малыми порциями, вертикальное положение после еды, сон с приподнятым головным концом и приём антацидов."}, {"id": 47, "type": "single", "question": "У больной отмечается изжога и жгучие боли за грудиной, боли в левом подреберье, иррадиирующие в область сердца и в левую лопатку. Чаще они возникают при наклоне вперед после еды. При рентгенологическом исследовании пищевод не расширен, укорочен, выпрямлен, барий из него поступает в полушаровидный газовый пузырь с тонкими стенками, расположенный над диафрагмой, а затем заполняет вытянутый желудок с грубыми складками.Ваше заключение", "options": [{"letter": "a", "text": "грыжа диафрагмальная Богдалека", "correct": false}, {"letter": "b", "text": "рак пищевода с переходом в желудок", "correct": false}, {"letter": "c", "text": "ахалазия пищевода", "correct": false}, {"letter": "d", "text": "параэзофагеальная грыжа пищеводного отверстия", "correct": false}, {"letter": "e", "text": "скользящая грыжа пищеводного отверстия диафрагмы", "correct": true}], "explanation": "Укороченный выпрямленный пищевод и переход бария в тонкостенный наддиафрагмальный пузырь с последующим заполнением вытянутого желудка — рентгенологическая картина скользящей ГПОД."}, {"id": 48, "type": "single", "question": "Больная 36 лет отмечает появление загрудинных болей, которые иррадиируют в левую половину грудной клетки и сопровождаются затрудненным прохождением пищи по пищеводу. ЭКГ - снижение зубца Т,незначительные диффузные изменения миокарда, ритм синусовый. При рентгенологическом исследовании пищевод и кардия желудка без особенностей, газовый пузырь желудка в виде «песочных часов», часть его располагается над уровнем диафрагмы.Какой Ваш диагноз?", "options": [{"letter": "a", "text": "субтотальная скользящая грыжа пищеводного отверстия диафрагмы", "correct": false}, {"letter": "b", "text": "релаксация левого купола диафрагмы", "correct": false}, {"letter": "c", "text": "диафрагмальная грыжа Лоррея-Морганьи", "correct": false}, {"letter": "d", "text": "параэзофагеальная грыжа пищеводного отверстия диафрагмы", "correct": true}, {"letter": "e", "text": "диафрагмальная грыжа Богдалека", "correct": false}], "explanation": "Нормальное расположение пищевода и кардии при пролабировании части желудка над диафрагмой в виде «песочных часов» характерно для параэзофагеальной ГПОД."}, {"id": 49, "type": "single", "question": "У больного 70 лет левосторонняя косая паховая грыжа со склонностью к ущемлению. Имеется аденома предстательной железы с нарушением мочеиспускания.Ваши рекомендации", "options": [{"letter": "a", "text": "одновременное грыжесечение и удаление аденомы", "correct": false}, {"letter": "b", "text": "экстренная операция при очередном ущемлении", "correct": false}, {"letter": "c", "text": "ношение постоянно бандажа", "correct": false}, {"letter": "d", "text": "оперативное лечение при быстром увеличении размеров грыжи", "correct": false}, {"letter": "e", "text": "плановая операция, после осмотра уролога и коррекции нарушений мочеиспускания", "correct": true}], "explanation": "При сочетании паховой грыжи с аденомой простаты и нарушением мочеиспускания сначала необходимы осмотр уролога и коррекция дизурии (устранение причины повышения внутрибрюшного давления), затем — плановая герниопластика."}, {"id": 50, "type": "multi", "question": "Какие из перечисленных органов могут быть стенкой грыжевого мешка при скользящей паховой грыже справа?", "options": [{"letter": "a", "text": "мочевой пузырь", "correct": true}, {"letter": "b", "text": "правая почка", "correct": false}, {"letter": "c", "text": "слепая кишка", "correct": true}, {"letter": "d", "text": "тонкая кишка", "correct": false}, {"letter": "e", "text": "левый яичник с маточной трубой", "correct": false}], "explanation": "Стенкой грыжевого мешка при правосторонней скользящей паховой грыже могут служить мезо-/экстраперитонеально расположенные органы правой подвздошной области и таза: слепая кишка и мочевой пузырь."}, {"id": 51, "type": "single", "question": "Какова клиническая картина при Рихтеровском ущемлении?", "options": [{"letter": "a", "text": "возникают дизурические расстройства", "correct": false}, {"letter": "b", "text": "возникает клиника толстокишечной непроходимости", "correct": false}, {"letter": "c", "text": "стертость клинической картины с минимальными изменениями в области грыжевого мешка", "correct": true}, {"letter": "d", "text": "появляются симптомы внутрибрюшного кровотечения", "correct": false}, {"letter": "e", "text": "быстрое развитие клиники тонкокишечной непроходимости", "correct": false}], "explanation": "При рихтеровском (пристеночном) ущемлении просвет кишки полностью не перекрывается, поэтому клиника стёртая с минимальными местными изменениями, что опасно поздней диагностикой некроза стенки кишки."}, {"id": 52, "type": "multi", "question": "Какие рекомендации Вы дадите больному с рефлюкс-эзофагитом на почве грыжи пищеводного отверстия диафрагмы?", "options": [{"letter": "a", "text": "прием антацидов", "correct": true}, {"letter": "b", "text": "прием церукала", "correct": true}, {"letter": "c", "text": "не ложиться после еды", "correct": true}, {"letter": "d", "text": "высокое положение головного конца тела в постели во время сна", "correct": true}, {"letter": "e", "text": "лежать 30 минут после приема пищи", "correct": false}, {"letter": "f", "text": "дробный прием пищи небольшими порциями", "correct": true}, {"letter": "g", "text": "прием соли не более 30 грамм в сутки", "correct": false}], "explanation": "В рекомендации при рефлюкс-эзофагите на фоне ГПОД (по ключу теста) входят дробный приём пищи, сон с возвышенным головным концом, запрет ложиться после еды, приём антацидов и церукала (в современных гайдлайнах базис — ИПП)."}];
+
+let state = {
+  mode: 'all',
+  questions: [],
+  currentIndex: 0,
+  userAnswers: {},
+  checkedQuestions: {},
+  flags: {},
+  isReview: false,
+  reviewSubset: 'all',
+  reviewIndices: [],
+  startTime: 0,
+  timerInterval: null,
+  secondsLeft: 600,
+  lastElapsedStr: ''
+};
+
+// Prevent double-tap zoom on mobile
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function (event) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    event.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepareQuestions(rawList, shuffleQ, shuffleOpts) {
+  let list = rawList.map(q => ({
+    ...q,
+    options: shuffleOpts ? shuffleArray(q.options) : q.options.slice()
+  }));
+  if (shuffleQ) {
+    list = shuffleArray(list);
+  }
+  return list;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function startQuiz(mode, customList = null) {
+  clearInterval(state.timerInterval);
+  const shuffleOpts = document.getElementById('shuffleOptsCheck').checked;
+  const shuffleQ = document.getElementById('shuffleQCheck').checked;
+
+  let qPool;
+  if (customList) {
+    qPool = prepareQuestions(customList, true, shuffleOpts);
+  } else if (mode === 'exam50') {
+    qPool = prepareQuestions(shuffleArray(ALL_QUESTIONS).slice(0, 50), false, shuffleOpts);
+  } else {
+    qPool = prepareQuestions(ALL_QUESTIONS, shuffleQ, shuffleOpts);
+  }
+
+  state = {
+    mode: customList ? 'retrain' : mode,
+    questions: qPool,
+    currentIndex: 0,
+    userAnswers: {},
+    checkedQuestions: {},
+    flags: {},
+    isReview: false,
+    reviewSubset: 'all',
+    reviewIndices: qPool.map((_, i) => i),
+    startTime: Date.now(),
+    timerInterval: null,
+    secondsLeft: 600,
+    lastElapsedStr: ''
+  };
+
+  const timerEl = document.getElementById('timerDisplay');
+  const modeLabel = document.getElementById('modeLabel');
+
+  if (mode === 'exam50' && !customList) {
+    modeLabel.textContent = 'Экзамен · 50 вопросов · 10 мин';
+    timerEl.style.display = 'block';
+    timerEl.classList.remove('urgent');
+    updateTimerText();
+    state.timerInterval = setInterval(() => {
+      state.secondsLeft--;
+      updateTimerText();
+      if (state.secondsLeft <= 0) {
+        clearInterval(state.timerInterval);
+        finishQuiz(true);
+      }
+    }, 1000);
+  } else if (customList) {
+    modeLabel.textContent = 'Повторная тренировка ошибок';
+    timerEl.style.display = 'none';
+  } else {
+    modeLabel.textContent = 'Все 52 вопроса · Проверка сразу после ответа';
+    timerEl.style.display = 'none';
+  }
+
+  document.getElementById('finishBtn').style.display = 'inline-block';
+  document.getElementById('finishBtn').textContent = 'Завершить';
+  document.getElementById('finishBtn').onclick = confirmFinish;
+  document.getElementById('qGridPanel').classList.remove('open');
+
+  buildGrid();
+  renderQuestion();
+  showScreen('quizScreen');
+}
+
+function updateTimerText() {
+  const m = Math.floor(Math.max(0, state.secondsLeft) / 60);
+  const s = Math.max(0, state.secondsLeft) % 60;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  if (state.secondsLeft <= 60) {
+    el.classList.add('urgent');
+  }
+}
+
+function isQuestionCorrect(qIdx) {
+  const q = state.questions[qIdx];
+  const sel = state.userAnswers[qIdx] || [];
+  const correctIndices = [];
+  q.options.forEach((opt, idx) => {
+    if (opt.correct) correctIndices.push(idx);
+  });
+  if (sel.length !== correctIndices.length) return false;
+  const sortedSel = sel.slice().sort();
+  return sortedSel.every((val, i) => val === correctIndices[i]);
+}
+
+function buildGrid() {
+  const grid = document.getElementById('qGrid');
+  grid.innerHTML = '';
+  const listToDisplay = state.isReview ? state.reviewIndices : state.questions.map((_, i) => i);
+
+  listToDisplay.forEach((realIdx, pos) => {
+    const cell = document.createElement('button');
+    cell.className = 'q-cell';
+    cell.textContent = realIdx + 1;
+    if (pos === state.currentIndex) cell.classList.add('current');
+    if (state.flags[realIdx]) cell.classList.add('flag');
+
+    if (state.isReview || state.checkedQuestions[realIdx]) {
+      cell.classList.add(isQuestionCorrect(realIdx) ? 'rev-ok' : 'rev-err');
+    } else {
+      const ans = state.userAnswers[realIdx];
+      if (ans && ans.length > 0) cell.classList.add('answered');
+    }
+
+    cell.onclick = () => {
+      state.currentIndex = pos;
+      renderQuestion();
+    };
+    grid.appendChild(cell);
+  });
+}
+
+function toggleGrid() {
+  document.getElementById('qGridPanel').classList.toggle('open');
+}
+
+function toggleFlag() {
+  const realIdx = state.isReview ? state.reviewIndices[state.currentIndex] : state.currentIndex;
+  state.flags[realIdx] = !state.flags[realIdx];
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const totalVisible = state.isReview ? state.reviewIndices.length : state.questions.length;
+  const realIdx = state.isReview ? state.reviewIndices[state.currentIndex] : state.currentIndex;
+  const q = state.questions[realIdx];
+  const selected = state.userAnswers[realIdx] || [];
+  const isCheckedNow = state.isReview || !!state.checkedQuestions[realIdx];
+
+  document.getElementById('progressText').textContent = state.isReview
+    ? `Разбор ${state.currentIndex + 1} из ${totalVisible} (№${realIdx + 1})`
+    : `Вопрос ${realIdx + 1} из ${totalVisible}`;
+
+  const pct = ((state.currentIndex + 1) / totalVisible) * 100;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+
+  document.getElementById('qHeaderNum').textContent = `Вопрос ${realIdx + 1}`;
+  const statusEl = document.getElementById('qHeaderStatus');
+  if (isCheckedNow) {
+    const ok = isQuestionCorrect(realIdx);
+    statusEl.textContent = ok ? ' · Верно (1,00 / 1,00)' : ' · Неверно (0,00 / 1,00)';
+    statusEl.style.color = ok ? '#137333' : '#c5221f';
+    statusEl.style.fontWeight = '600';
+  } else {
+    statusEl.textContent = selected.length > 0 ? ' · Ответ выбран' : ' · Пока нет ответа';
+    statusEl.style.color = 'var(--text-muted)';
+    statusEl.style.fontWeight = '400';
+  }
+
+  const flagBtn = document.getElementById('flagBtn');
+  flagBtn.className = state.flags[realIdx] ? 'flag-btn flagged' : 'flag-btn';
+  flagBtn.textContent = state.flags[realIdx] ? 'Отмечен' : 'Отметить';
+
+  document.getElementById('qText').textContent = q.question;
+  document.getElementById('qHint').textContent = q.type === 'multi'
+    ? 'Выберите один или несколько ответов:'
+    : 'Выберите один ответ:';
+
+  const optsContainer = document.getElementById('optionsList');
+  optsContainer.innerHTML = '';
+  const letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+
+  q.options.forEach((opt, optIdx) => {
+    const isSel = selected.includes(optIdx);
+    const item = document.createElement('div');
+    item.className = 'opt-item';
+
+    if (!isCheckedNow) {
+      if (isSel) item.classList.add('selected');
+      item.onclick = () => selectOption(realIdx, optIdx, q.type);
+    } else {
+      if (opt.correct) {
+        item.classList.add('rev-correct');
+      } else if (isSel && !opt.correct) {
+        item.classList.add('rev-wrong');
+      }
+      if (isSel) item.classList.add('selected');
+      item.style.cursor = 'default';
+    }
+
+    const ctrl = document.createElement('div');
+    ctrl.className = `opt-control ${q.type === 'multi' ? 'check' : 'radio'}`;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'opt-label';
+    lbl.textContent = `${letters[optIdx]}. ${opt.text}`;
+
+    item.appendChild(ctrl);
+    item.appendChild(lbl);
+
+    if (isCheckedNow) {
+      if (opt.correct) {
+        const b = document.createElement('span');
+        b.className = 'opt-badge ok';
+        b.textContent = isSel ? 'Ваш ответ ✓' : 'Верный';
+        item.appendChild(b);
+      } else if (isSel) {
+        const b = document.createElement('span');
+        b.className = 'opt-badge err';
+        b.textContent = 'Ошибка ✗';
+        item.appendChild(b);
+      }
+    }
+
+    optsContainer.appendChild(item);
+  });
+
+  // Show "Проверить ответ" button for multi-choice in immediate-feedback modes ('all' or 'retrain') before checking
+  const checkWrap = document.getElementById('checkActionWrap');
+  const isImmediateMode = (state.mode === 'all' || state.mode === 'retrain');
+  if (isImmediateMode && !isCheckedNow && q.type === 'multi') {
+    checkWrap.style.display = 'block';
+    const checkBtn = document.getElementById('checkMultiBtn');
+    checkBtn.disabled = selected.length === 0;
+    checkBtn.style.opacity = selected.length === 0 ? '0.5' : '1';
+  } else {
+    checkWrap.style.display = 'none';
+  }
+
+  const fbBox = document.getElementById('feedbackBox');
+  if (isCheckedNow) {
+    const ok = isQuestionCorrect(realIdx);
+    fbBox.style.display = 'block';
+    fbBox.className = ok ? 'moodle-feedback ok-fb' : 'moodle-feedback';
+    document.getElementById('fbTitle').textContent = ok
+      ? 'Верно! Баллы за эту попытку: 1,00 / 1,00'
+      : 'Неверно. Баллы за эту попытку: 0,00 / 1,00';
+
+    const corrTexts = q.options.filter(o => o.correct).map(o => o.text);
+    document.getElementById('fbCorrectList').textContent =
+      (corrTexts.length > 1 ? 'Правильные ответы: ' : 'Правильный ответ: ') + corrTexts.join('; ');
+    document.getElementById('fbExplanation').textContent = q.explanation;
+  } else {
+    fbBox.style.display = 'none';
+  }
+
+  document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+  const nextBtn = document.getElementById('nextBtn');
+  if (state.currentIndex === totalVisible - 1) {
+    nextBtn.textContent = state.isReview ? 'К итогам' : 'Завершить';
+  } else {
+    nextBtn.textContent = 'Далее →';
+  }
+
+  buildGrid();
+}
+
+function selectOption(qIdx, optIdx, type) {
+  if (state.isReview || state.checkedQuestions[qIdx]) return;
+  const cur = state.userAnswers[qIdx] || [];
+  const isImmediateMode = (state.mode === 'all' || state.mode === 'retrain');
+
+  if (type === 'single') {
+    state.userAnswers[qIdx] = [optIdx];
+    if (isImmediateMode) {
+      state.checkedQuestions[qIdx] = true;
+    }
+  } else {
+    if (cur.includes(optIdx)) {
+      state.userAnswers[qIdx] = cur.filter(i => i !== optIdx);
+    } else {
+      state.userAnswers[qIdx] = [...cur, optIdx];
+    }
+  }
+  renderQuestion();
+}
+
+function checkCurrentMulti() {
+  const realIdx = state.currentIndex;
+  const sel = state.userAnswers[realIdx] || [];
+  if (sel.length === 0) return;
+  state.checkedQuestions[realIdx] = true;
+  renderQuestion();
+}
+
+function animateSlide(direction, callback) {
+  const stage = document.getElementById('swipeStage');
+  const shift = direction === 'next' ? -24 : 24;
+  stage.style.transform = `translateX(${shift}px)`;
+  stage.style.opacity = '0.45';
+  setTimeout(() => {
+    callback();
+    stage.style.transition = 'none';
+    stage.style.transform = `translateX(${-shift}px)`;
+    requestAnimationFrame(() => {
+      stage.style.transition = 'transform 0.18s ease-out, opacity 0.18s ease-out';
+      stage.style.transform = 'translateX(0)';
+      stage.style.opacity = '1';
+    });
+  }, 90);
+}
+
+function goNext() {
+  const totalVisible = state.isReview ? state.reviewIndices.length : state.questions.length;
+  if (state.currentIndex < totalVisible - 1) {
+    animateSlide('next', () => {
+      state.currentIndex++;
+      renderQuestion();
+    });
+  } else {
+    if (state.isReview) {
+      showScreen('resultScreen');
+    } else {
+      confirmFinish();
+    }
+  }
+}
+
+function goPrev() {
+  if (state.currentIndex > 0) {
+    animateSlide('prev', () => {
+      state.currentIndex--;
+      renderQuestion();
+    });
+  }
+}
+
+// Swipe gesture handling
+let touchStartX = 0;
+let touchStartY = 0;
+const swipeStage = document.getElementById('swipeStage');
+
+swipeStage.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+swipeStage.addEventListener('touchend', (e) => {
+  if (e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (dx < 0) {
+      goNext();
+    } else {
+      goPrev();
+    }
+  }
+}, { passive: true });
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('quizScreen').classList.contains('active')) return;
+  if (e.key === 'ArrowRight') goNext();
+  if (e.key === 'ArrowLeft') goPrev();
+});
+
+function confirmFinish() {
+  const unanswered = state.questions.filter((_, i) => !state.userAnswers[i] || state.userAnswers[i].length === 0).length;
+  if (unanswered > 0) {
+    if (!confirm(`Осталось вопросов без ответа: ${unanswered}. Завершить попытку сейчас?`)) {
+      return;
+    }
+  }
+  finishQuiz(false);
+}
+
+function finishQuiz(autoTimeout) {
+  clearInterval(state.timerInterval);
+  document.getElementById('timerDisplay').style.display = 'none';
+
+  const elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+  const mins = Math.floor(elapsedSec / 60);
+  const secs = elapsedSec % 60;
+  state.lastElapsedStr = `${mins} мин. ${secs} сек.`;
+
+  let correctCount = 0;
+  const wrongIndices = [];
+  state.questions.forEach((_, i) => {
+    if (isQuestionCorrect(i)) {
+      correctCount++;
+    } else {
+      wrongIndices.push(i);
+    }
+  });
+
+  const total = state.questions.length;
+  const pct = Math.round((correctCount / total) * 100);
+  const grade10 = ((correctCount / total) * 10).toFixed(2).replace('.', ',');
+
+  document.getElementById('resHeadline').textContent = autoTimeout
+    ? 'Время вышло! Попытка завершена'
+    : `Результат: ${correctCount} из ${total} (${pct}%)`;
+  document.getElementById('resSubline').textContent = wrongIndices.length === 0
+    ? 'Отличный результат! Все вопросы решены без единой ошибки.'
+    : 'Нажмите «Работа над ошибками», чтобы разобрать каждый неверный ответ с пояснением.';
+
+  document.getElementById('resMode').textContent = state.mode === 'exam50'
+    ? 'Экзамен: 50 вопросов за 10 минут'
+    : (state.mode === 'retrain' ? 'Повторная тренировка ошибок' : 'Все 52 вопроса без ограничения времени');
+  document.getElementById('resTime').textContent = state.lastElapsedStr;
+  document.getElementById('resScore').textContent = `${correctCount},00 / ${total},00`;
+  document.getElementById('resGrade').textContent = `${grade10} из 10,00 (${pct}%)`;
+  document.getElementById('resErrorsCount').textContent = `${wrongIndices.length}`;
+
+  const errBtn = document.getElementById('reviewErrorsBtn');
+  const retrainBtn = document.getElementById('retrainErrorsBtn');
+  if (wrongIndices.length === 0) {
+    errBtn.style.display = 'none';
+    retrainBtn.style.display = 'none';
+  } else {
+    errBtn.style.display = 'inline-block';
+    errBtn.textContent = `Работа над ошибками (${wrongIndices.length})`;
+    retrainBtn.style.display = 'inline-block';
+    retrainBtn.textContent = `Перерешать ошибочные (${wrongIndices.length})`;
+  }
+
+  showScreen('resultScreen');
+}
+
+function startReview(subset) {
+  state.isReview = true;
+  state.reviewSubset = subset;
+  if (subset === 'errors') {
+    state.reviewIndices = state.questions
+      .map((_, i) => i)
+      .filter(i => !isQuestionCorrect(i));
+  } else {
+    state.reviewIndices = state.questions.map((_, i) => i);
+  }
+  state.currentIndex = 0;
+
+  document.getElementById('modeLabel').textContent = subset === 'errors'
+    ? 'Работа над ошибками'
+    : 'Просмотр всей попытки';
+  document.getElementById('finishBtn').textContent = 'К итогам';
+  document.getElementById('finishBtn').onclick = () => showScreen('resultScreen');
+
+  buildGrid();
+  renderQuestion();
+  showScreen('quizScreen');
+}
+
+function retrainErrors() {
+  const wrongQuestions = state.questions.filter((_, i) => !isQuestionCorrect(i));
+  if (wrongQuestions.length === 0) return;
+  document.getElementById('finishBtn').onclick = confirmFinish;
+  startQuiz('retrain', wrongQuestions);
+}
+
+function backToMenu() {
+  clearInterval(state.timerInterval);
+  document.getElementById('timerDisplay').style.display = 'none';
+  document.getElementById('modeLabel').textContent = 'СибГМУ · Лечебный факультет';
+  document.getElementById('finishBtn').onclick = confirmFinish;
+  showScreen('startScreen');
+}
+</script>
+</body>
+</html>
